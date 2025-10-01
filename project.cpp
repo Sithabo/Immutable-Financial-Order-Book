@@ -65,6 +65,84 @@ public:
         return newBook;
     }
 
+    
+    MatchResult match() const
+    {
+        // If there's nothing to match, return the current state with no trades.
+        if (bids_->empty() || asks_->empty())
+        {
+            return {*this, {}};
+        }
+
+        auto bestBidPrice = bids_->begin()->first;
+        auto bestAskPrice = asks_->begin()->first;
+
+        // If the highest bid is less than the lowest ask, there's no trade.
+        if (bestBidPrice < bestAskPrice)
+        {
+            return {*this, {}};
+        }
+
+        // A trade is possible. We start with the current book's state.
+        OrderBook currentBook = *this;
+        std::vector<Trade> trades;
+
+        // Loop as long as a match is possible.
+        while (!currentBook.bids_->empty() && !currentBook.asks_->empty() &&
+               currentBook.bids_->begin()->first >= currentBook.asks_->begin()->first)
+        {
+            // Create the next version of the book by deep-copying both maps.
+            OrderBook nextBook = currentBook;
+            nextBook.bids_ = std::make_shared<BidsMap>(*currentBook.bids_);
+            nextBook.asks_ = std::make_shared<AsksMap>(*currentBook.asks_);
+
+            auto &bidLevel = nextBook.bids_->begin()->second;
+            auto &askLevel = nextBook.asks_->begin()->second;
+
+            Order &bidOrder = bidLevel.front();
+            Order &askOrder = askLevel.front();
+
+            // Determine trade quantity.
+            uint32_t tradeQuantity = std::min(bidOrder.quantity, askOrder.quantity);
+
+            // Create a trade record. The trade price is the price of the resting order (the ask).
+            trades.emplace_back(Trade{
+                bidOrder.id,
+                askOrder.id,
+                askOrder.price,
+                tradeQuantity});
+
+            // Reduce quantities of the traded orders.
+            bidOrder.quantity -= tradeQuantity;
+            askOrder.quantity -= tradeQuantity;
+
+            // If an order is fully filled, remove it.
+            if (bidOrder.quantity == 0)
+            {
+                bidLevel.pop_front();
+            }
+            if (askOrder.quantity == 0)
+            {
+                askLevel.pop_front();
+            }
+
+            // If a price level is now empty, remove it from the map.
+            if (bidLevel.empty())
+            {
+                nextBook.bids_->erase(nextBook.bids_->begin());
+            }
+            if (askLevel.empty())
+            {
+                nextBook.asks_->erase(nextBook.asks_->begin());
+            }
+
+            // The new state becomes the current state for the next loop iteration.
+            currentBook = nextBook;
+        }
+
+        return {currentBook, trades};
+    }
+
 private:
     // Use shared pointers for efficient, immutable copying.
     std::shared_ptr<BidsMap> bids_;
