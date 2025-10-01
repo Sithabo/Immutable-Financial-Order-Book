@@ -230,4 +230,13 @@ int main() {
     } else {
         std::cout << "No trades were executed." << std::endl;
     }
+
+    std::cout << "--- State after matching (v6) ---" << std::endl;
+    book_v6.print();
+
+    // Note that book_v5 is still unchanged because match() is also immutable.
+    std::cout << "--- Checking pre-match state (v5) ---" << std::endl;
+    book_v5.print();
+
+    return 0;
 }
