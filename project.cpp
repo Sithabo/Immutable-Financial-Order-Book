@@ -205,4 +205,27 @@ int main() {
     // Let's prove immutability: the original book (v0) is still empty.
     std::cout << "--- Checking original state (v0) ---" << std::endl;
     book_v0.print();
+
+    // --- Step 2: Add an order that will cause a match ---
+    std::cout << "--- Adding a new BUY order at 100.25 ---" << std::endl;
+    auto book_v5 = book_v4.add({orderIdCounter++, Side::BUY, 100.25, 150});
+    std::cout << "--- State before matching (v5) ---" << std::endl;
+    book_v5.print();
+
+    // --- Step 3: Run the matching engine ---
+    std::cout << "--- Running the matching engine... ---" << std::endl;
+    auto [book_v6, trades] = book_v5.match();
+
+    if (!trades.empty()) {
+        std::cout << "Trades Executed!" << std::endl;
+        for (const auto& trade : trades) {
+            std::cout << "  - Matched Buy Order " << trade.buyOrderId
+                      << " with Sell Order " << trade.sellOrderId
+                      << ". Quantity: " << trade.quantity
+                      << " @ Price: " << trade.price << std::endl;
+        }
+        std::cout << std::endl;
+    } else {
+        std::cout << "No trades were executed." << std::endl;
+    }
 }
