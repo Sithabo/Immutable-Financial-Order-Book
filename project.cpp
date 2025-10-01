@@ -214,7 +214,9 @@ int main() {
 
     // --- Step 3: Run the matching engine ---
     std::cout << "--- Running the matching engine... ---" << std::endl;
-    auto [book_v6, trades] = book_v5.match();
+    auto matchResult = book_v5.match();
+    OrderBook book_v6 = matchResult.first;
+    std::vector<Trade> trades = matchResult.second;
 
     if (!trades.empty()) {
         std::cout << "Trades Executed!" << std::endl;
