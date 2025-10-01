@@ -186,5 +186,23 @@ private:
 };
 
 int main() {
-    
+    uint64_t orderIdCounter = 1;
+
+    // Start with a clean slate. This is Version 0.
+    OrderBook book_v0;
+    std::cout << "--- Initial State (v0) ---" << std::endl;
+    book_v0.print();
+
+    // Each 'add' call creates a new, independent version of the book.
+    auto book_v1 = book_v0.add({orderIdCounter++, Side::BUY, 99.50, 100});
+    auto book_v2 = book_v1.add({orderIdCounter++, Side::BUY, 99.75, 50});
+    auto book_v3 = book_v2.add({orderIdCounter++, Side::SELL, 100.50, 200});
+    auto book_v4 = book_v3.add({orderIdCounter++, Side::SELL, 100.25, 75});
+
+    std::cout << "--- State after adding 4 orders (v4) ---" << std::endl;
+    book_v4.print();
+
+    // Let's prove immutability: the original book (v0) is still empty.
+    std::cout << "--- Checking original state (v0) ---" << std::endl;
+    book_v0.print();
 }
