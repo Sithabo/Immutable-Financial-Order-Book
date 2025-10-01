@@ -184,3 +184,7 @@ private:
     std::shared_ptr<BidsMap> bids_;
     std::shared_ptr<AsksMap> asks_;
 };
+
+int main() {
+    
+}
