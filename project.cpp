@@ -65,7 +65,6 @@ public:
         return newBook;
     }
 
-    
     MatchResult match() const
     {
         // If there's nothing to match, return the current state with no trades.
@@ -141,6 +140,43 @@ public:
         }
 
         return {currentBook, trades};
+    }
+
+    /**
+     * @brief Prints a visual representation of the order book.
+     */
+    void print() const
+    {
+        std::cout << "--- ORDER BOOK ---" << std::endl;
+        std::cout << std::fixed << std::setprecision(2);
+
+        // Print Asks (in reverse order to show lowest ask at the bottom)
+        std::cout << "ASKS (Price | Quantity)" << std::endl;
+        std::cout << "----------------------" << std::endl;
+        for (auto it = asks_->rbegin(); it != asks_->rend(); ++it)
+        {
+            uint32_t totalQuantity = 0;
+            for (const auto &order : it->second)
+            {
+                totalQuantity += order.quantity;
+            }
+            std::cout << it->first << "   | " << totalQuantity << std::endl;
+        }
+
+        std::cout << "----------------------" << std::endl;
+
+        // Print Bids
+        std::cout << "BIDS (Price | Quantity)" << std::endl;
+        std::cout << "----------------------" << std::endl;
+        for (const auto &pair : *bids_)
+        {
+            uint32_t totalQuantity = 0;
+            for (const auto &order : pair.second)
+            {
+                totalQuantity += order.quantity;
+            }
+            std::cout << pair.first << "   | " << totalQuantity << std::endl;
+        }
     }
 
 private:
