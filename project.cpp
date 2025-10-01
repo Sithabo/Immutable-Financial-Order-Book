@@ -40,6 +40,12 @@ public:
     using AsksMap = std::map<double, std::list<Order>>;
     using MatchResult = std::pair<OrderBook, std::vector<Trade>>;
 
+     // Default constructor for an empty order book.
+    OrderBook()
+        : bids_(std::make_shared<BidsMap>()),
+          asks_(std::make_shared<AsksMap>()) {}
+
+
 private:
     // Use shared pointers for efficient, immutable copying.
     std::shared_ptr<BidsMap> bids_;
